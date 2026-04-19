@@ -159,9 +159,9 @@
 - [x] T057 [P] Add unit tests for capture storage in tests/unit/capture_test.go
 - [x] T058 [P] Add unit tests for redaction in tests/unit/redact_test.go
 - [x] T059 [P] Add unit tests for export in tests/unit/export_test.go
-- [ ] T060 Add integration test for proxy capture flow in tests/integration/proxy_test.go
-- [ ] T061 Add integration test for LiteLLM sync in tests/integration/litellm_test.go
-- [ ] T062 Add integration test for replay in tests/integration/replay_test.go
+- [x] T060 Add integration test for proxy capture flow in tests/integration/proxy_test.go
+- [x] T061 Add integration test for LiteLLM sync in tests/integration/litellm_test.go
+- [x] T062 Add integration test for replay in tests/integration/replay_test.go
 - [x] T063 [P] Run golangci-lint and fix all issues
 - [x] T064 [P] Add README.md with setup and usage instructions
 - [x] T065 Validate quickstart.md scenarios work end-to-end
