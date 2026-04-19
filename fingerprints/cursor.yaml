@@ -1,0 +1,23 @@
+# Cursor IDE Agent Fingerprint
+name: cursor
+version_pattern: "Cursor/([0-9.]+)"
+priority: 100
+
+endpoints:
+  - pattern: "api.cursor.sh"
+  - pattern: "api2.cursor.sh"
+  - pattern: "*.cursor.sh"
+  - pattern: "api.anthropic.com"  # Cursor uses Claude
+  - pattern: "api.openai.com"     # Cursor uses OpenAI
+
+headers:
+  - name: "User-Agent"
+    pattern: "Cursor.*"
+  - name: "X-Cursor-*"
+    pattern: ".*"
+  - name: "X-Client-Name"
+    pattern: "[Cc]ursor.*"
+
+model_extraction:
+  location: body
+  json_path: "$.model"

@@ -5,6 +5,16 @@
 **Status**: Draft
 **Input**: Capture and analyze prompts sent from coding agents (Cursor, Augment Code, etc.) to LLM backends, store in LiteLLM for usage tracking and guardrails.
 
+## Clarifications
+
+### Session 2026-04-19
+
+- Q: What's the expected capture volume per session? → A: Unlimited capture, no artificial limits - storage optimization deferred
+- Q: When LiteLLM proxy is unavailable, how should the system behave? → A: Buffer locally, auto-sync when LiteLLM available
+- Q: How granularly should the system identify coding agents? → A: Full fingerprint (agent, version, mode, model, config hash)
+- Q: How should the system handle API keys and auth tokens? → A: Redact and preserve placeholder (e.g., `Authorization: Bearer [REDACTED]`)
+- Q: Where should the boundary between Go and Python services be? → A: Go only - proxy + capture + LiteLLM forwarding all in Go
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Discover Agent Endpoints (Priority: P1)
@@ -103,7 +113,7 @@ A researcher wants to add support for a new coding agent without modifying core 
 - **FR-003**: System MUST timestamp all captures with millisecond precision
 - **FR-004**: System MUST support TLS interception via MITM proxy with user-installed CA certificate
 - **FR-005**: System MUST forward all captured prompts to LiteLLM proxy in compatible format
-- **FR-006**: System MUST detect and identify coding agents based on fingerprint definitions
+- **FR-006**: System MUST detect and identify coding agents via full fingerprint (agent name, version, mode, model, config hash)
 - **FR-007**: System MUST support adding new agent fingerprints without code changes (config-only)
 - **FR-008**: System MUST capture full conversation context (system prompt, user messages, assistant responses)
 - **FR-009**: System MUST handle streaming responses (SSE/chunked) and reassemble complete responses
@@ -111,14 +121,14 @@ A researcher wants to add support for a new coding agent without modifying core 
 - **FR-011**: System MUST export captures in JSON and Markdown formats
 - **FR-012**: System MUST support session replay with configurable timing
 - **FR-013**: System MUST buffer captures locally if LiteLLM is unavailable
-- **FR-014**: System MUST NOT store API keys, auth tokens, or credentials in plaintext in captures
+- **FR-014**: System MUST redact API keys, auth tokens, and credentials with placeholders (e.g., `Authorization: Bearer [REDACTED]`)
 - **FR-015**: System MUST run entirely locally with no external data transmission
 
 ### Key Entities
 
 - **Capture Session**: A time-bounded collection of captures from one or more agents, with start/end times and metadata
 - **Prompt Capture**: A single request-response pair including full payload, headers, timestamps, and agent attribution
-- **Agent Fingerprint**: A definition file specifying how to identify a specific coding agent (endpoints, headers, patterns)
+- **Agent Fingerprint**: Full identification including agent name, version, mode, model being used, and config hash for exact session reproduction
 - **Replay Configuration**: Settings for replaying a session (target endpoint, timing multiplier, dry-run flag)
 
 ## Success Criteria *(mandatory)*
@@ -141,3 +151,5 @@ A researcher wants to add support for a new coding agent without modifying core 
 - Users are capturing their own traffic (not intercepting third-party communications)
 - Target agents communicate via standard HTTPS/WSS protocols (not custom binary protocols)
 - Users have network-level access to intercept traffic (no corporate proxy interference)
+- No artificial limits on capture volume - system captures everything, storage optimization is user's responsibility
+- Implementation is Go-only for proxy, capture, and LiteLLM forwarding (Python reserved for future ML/analysis features if needed)

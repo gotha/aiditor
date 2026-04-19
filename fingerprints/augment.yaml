@@ -1,0 +1,23 @@
+# Augment Code Agent Fingerprint
+name: augment
+version_pattern: "Augment[/ ]?([0-9.]+)"
+priority: 100
+
+endpoints:
+  - pattern: "*.augmentcode.com"
+  - pattern: "api.augmentcode.com"
+  - pattern: "augment-api.anthropic.com"
+  - pattern: "api.anthropic.com"
+  - pattern: "api.openai.com"
+
+headers:
+  - name: "User-Agent"
+    pattern: ".*[Aa]ugment.*"
+  - name: "X-Augment-*"
+    pattern: ".*"
+  - name: "X-Client-Name"
+    pattern: "[Aa]ugment.*"
+
+model_extraction:
+  location: body
+  json_path: "$.model"
