@@ -2,6 +2,9 @@ package cmd
 
 import (
 	"fmt"
+	"io"
+	"os"
+	"path/filepath"
 
 	"github.com/spf13/cobra"
 
@@ -20,9 +23,25 @@ var fingerprintListCmd = &cobra.Command{
 	RunE:  runFingerprintList,
 }
 
+var fingerprintAddCmd = &cobra.Command{
+	Use:   "add <yaml-file>",
+	Short: "Add a new fingerprint definition",
+	Args:  cobra.ExactArgs(1),
+	RunE:  runFingerprintAdd,
+}
+
+var fingerprintValidateCmd = &cobra.Command{
+	Use:   "validate <yaml-file>",
+	Short: "Validate a fingerprint definition",
+	Args:  cobra.ExactArgs(1),
+	RunE:  runFingerprintValidate,
+}
+
 func init() {
 	rootCmd.AddCommand(fingerprintCmd)
 	fingerprintCmd.AddCommand(fingerprintListCmd)
+	fingerprintCmd.AddCommand(fingerprintAddCmd)
+	fingerprintCmd.AddCommand(fingerprintValidateCmd)
 }
 
 func runFingerprintList(cmd *cobra.Command, args []string) error {
@@ -67,6 +86,78 @@ func runFingerprintList(cmd *cobra.Command, args []string) error {
 
 	fmt.Printf("Total: %d definitions\n", len(definitions))
 	fmt.Printf("Directory: %s\n", cfg.Fingerprints.Directory)
+
+	return nil
+}
+
+func runFingerprintAdd(cmd *cobra.Command, args []string) error {
+	sourcePath := args[0]
+	cfg := GetConfig()
+
+	// Validate the fingerprint first
+	registry := fingerprint.NewRegistry()
+	if err := registry.LoadFromFile(sourcePath); err != nil {
+		return fmt.Errorf("invalid fingerprint: %w", err)
+	}
+
+	// Get the loaded definition name
+	names := registry.List()
+	if len(names) == 0 {
+		return fmt.Errorf("no fingerprint definition found in file")
+	}
+	name := names[0]
+
+	// Copy to fingerprints directory
+	destPath := filepath.Join(cfg.Fingerprints.Directory, filepath.Base(sourcePath))
+
+	// Ensure directory exists
+	if err := os.MkdirAll(cfg.Fingerprints.Directory, 0755); err != nil {
+		return fmt.Errorf("creating directory: %w", err)
+	}
+
+	// Copy file
+	src, err := os.Open(sourcePath)
+	if err != nil {
+		return fmt.Errorf("opening source: %w", err)
+	}
+	defer src.Close()
+
+	dst, err := os.Create(destPath)
+	if err != nil {
+		return fmt.Errorf("creating destination: %w", err)
+	}
+	defer dst.Close()
+
+	if _, err := io.Copy(dst, src); err != nil {
+		return fmt.Errorf("copying file: %w", err)
+	}
+
+	fmt.Printf("Added fingerprint: %s\n", name)
+	fmt.Printf("Saved to: %s\n", destPath)
+
+	return nil
+}
+
+func runFingerprintValidate(cmd *cobra.Command, args []string) error {
+	sourcePath := args[0]
+
+	registry := fingerprint.NewRegistry()
+	if err := registry.LoadFromFile(sourcePath); err != nil {
+		fmt.Printf("❌ Invalid: %v\n", err)
+		return err
+	}
+
+	names := registry.List()
+	if len(names) == 0 {
+		fmt.Println("❌ No fingerprint definition found")
+		return fmt.Errorf("no definition found")
+	}
+
+	def, _ := registry.Get(names[0])
+	fmt.Printf("✅ Valid fingerprint: %s\n", def.Name)
+	fmt.Printf("   Endpoints: %d\n", len(def.Endpoints))
+	fmt.Printf("   Headers: %d\n", len(def.Headers))
+	fmt.Printf("   Priority: %d\n", def.Priority)
 
 	return nil
 }

@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"sort"
 	"strings"
@@ -230,8 +231,54 @@ func (d *Detector) FormatEndpoints() string {
 		sb.WriteString("  ")
 		sb.WriteString(ep)
 		sb.WriteString(" (")
-		sb.WriteString(string(rune('0' + count%10)))
+		sb.WriteString(fmt.Sprintf("%d", count))
 		sb.WriteString(" requests)\n")
 	}
 	return sb.String()
+}
+
+// GetUnknownAgents returns fingerprints for unknown agents.
+func (d *Detector) GetUnknownAgents() []*AgentFingerprint {
+	d.mu.RLock()
+	defer d.mu.RUnlock()
+
+	var unknown []*AgentFingerprint
+	for _, fp := range d.seen {
+		if fp.AgentName == "unknown" {
+			unknown = append(unknown, fp)
+		}
+	}
+	return unknown
+}
+
+// GenerateFingerprintYAML generates a YAML fingerprint template from an unknown agent.
+func GenerateFingerprintYAML(fp *AgentFingerprint) string {
+	var sb strings.Builder
+	sb.WriteString("# Auto-generated fingerprint from captured traffic\n")
+	sb.WriteString("name: unknown_agent\n")
+	sb.WriteString("version_pattern: \"\"\n")
+	sb.WriteString("priority: 50\n\n")
+	sb.WriteString("endpoints:\n")
+	for _, ep := range fp.Endpoints {
+		sb.WriteString(fmt.Sprintf("  - pattern: \"%s\"\n", ep))
+	}
+	sb.WriteString("\nheaders:\n")
+	for name, value := range fp.RawIndicators {
+		sb.WriteString(fmt.Sprintf("  - name: \"%s\"\n", name))
+		sb.WriteString(fmt.Sprintf("    pattern: \"%s\"\n", escapeRegex(value)))
+	}
+	sb.WriteString("\nmodel_extraction:\n")
+	sb.WriteString("  location: body\n")
+	sb.WriteString("  json_path: \"$.model\"\n")
+	return sb.String()
+}
+
+func escapeRegex(s string) string {
+	// Escape special regex characters
+	special := []string{"\\", ".", "*", "+", "?", "|", "(", ")", "[", "]", "{", "}", "^", "$"}
+	result := s
+	for _, c := range special {
+		result = strings.ReplaceAll(result, c, "\\"+c)
+	}
+	return result
 }

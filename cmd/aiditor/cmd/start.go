@@ -1,15 +1,18 @@
 package cmd
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"os/signal"
 	"syscall"
+	"time"
 
 	"github.com/rs/zerolog/log"
 	"github.com/spf13/cobra"
 
 	"github.com/gotha/aiditor/internal/fingerprint"
+	"github.com/gotha/aiditor/internal/litellm"
 	"github.com/gotha/aiditor/internal/proxy"
 )
 
@@ -83,6 +86,28 @@ func runStart(cmd *cobra.Command, args []string) error {
 	interceptor := proxy.NewInterceptor(10000)
 	p.AddHandler(interceptor)
 
+	// Setup LiteLLM forwarder
+	var forwarder *litellm.Forwarder
+	var syncer *litellm.Syncer
+	if cfg.LiteLLM.Enabled {
+		client := litellm.NewClient(cfg.LiteLLM.URL, time.Duration(cfg.LiteLLM.Timeout)*time.Second)
+
+		// Check LiteLLM health
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		health, err := client.Health(ctx)
+		cancel()
+
+		if err != nil {
+			log.Warn().Err(err).Str("url", cfg.LiteLLM.URL).Msg("LiteLLM unavailable, captures will be buffered")
+		} else {
+			log.Info().Str("status", health.Status).Str("url", cfg.LiteLLM.URL).Msg("LiteLLM connected")
+		}
+
+		forwarder = litellm.NewForwarder(client, true)
+		syncer = litellm.NewSyncer(forwarder, 30*time.Second)
+		syncer.Start()
+	}
+
 	// Print startup info
 	fmt.Println()
 	fmt.Printf("Proxy started on :%d\n", cfg.Proxy.Port)
@@ -118,6 +143,15 @@ func runStart(cmd *cobra.Command, args []string) error {
 				Str("url", capture.Request.URL).
 				Int("status", capture.Response.StatusCode).
 				Msg("Captured request/response")
+
+			// Forward to LiteLLM if enabled
+			if forwarder != nil {
+				ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+				if err := forwarder.Forward(ctx, capture); err != nil {
+					log.Debug().Err(err).Str("id", capture.ID).Msg("Failed to forward to LiteLLM")
+				}
+				cancel()
+			}
 		}
 	}()
 
@@ -129,6 +163,11 @@ func runStart(cmd *cobra.Command, args []string) error {
 		if err != nil {
 			return fmt.Errorf("proxy error: %w", err)
 		}
+	}
+
+	// Stop syncer
+	if syncer != nil {
+		syncer.Stop()
 	}
 
 	// Stop proxy

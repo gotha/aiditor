@@ -77,19 +77,19 @@
 
 ### Implementation for User Story 2
 
-- [ ] T026 [P] [US2] Create CaptureSession model in internal/capture/capture.go
-- [ ] T027 [P] [US2] Create PromptCapture model in internal/capture/capture.go
-- [ ] T028 [P] [US2] Create CapturedRequest/CapturedResponse models in internal/capture/capture.go
-- [ ] T029 [US2] Implement SHA256 checksum verification in internal/capture/checksum.go
-- [ ] T030 [US2] Implement credential redactor in internal/redact/redactor.go
-- [ ] T031 [US2] Implement capture storage (SQLite) in internal/capture/store.go
-- [ ] T032 [US2] Integrate capture with proxy interceptor in internal/proxy/interceptor.go
-- [ ] T033 [US2] Implement streaming response handler in internal/proxy/interceptor.go
-- [ ] T034 [US2] Add `aiditor capture list` command in cmd/aiditor/cmd/capture.go
-- [ ] T035 [P] [US2] Implement JSON exporter in internal/export/json.go
-- [ ] T036 [P] [US2] Implement Markdown exporter in internal/export/markdown.go
-- [ ] T037 [US2] Add `aiditor capture export` command in cmd/aiditor/cmd/capture.go
-- [ ] T038 [US2] Add `aiditor stop` command in cmd/aiditor/cmd/stop.go
+- [x] T026 [P] [US2] Create CaptureSession model in internal/capture/capture.go
+- [x] T027 [P] [US2] Create PromptCapture model in internal/capture/capture.go
+- [x] T028 [P] [US2] Create CapturedRequest/CapturedResponse models in internal/capture/capture.go
+- [x] T029 [US2] Implement SHA256 checksum verification in internal/capture/checksum.go
+- [x] T030 [US2] Implement credential redactor in internal/redact/redactor.go
+- [x] T031 [US2] Implement capture storage (SQLite) in internal/capture/store.go
+- [x] T032 [US2] Integrate capture with proxy interceptor in internal/proxy/interceptor.go
+- [x] T033 [US2] Implement streaming response handler in internal/proxy/interceptor.go
+- [x] T034 [US2] Add `aiditor capture list` command in cmd/aiditor/cmd/capture.go
+- [x] T035 [P] [US2] Implement JSON exporter in internal/export/json.go
+- [x] T036 [P] [US2] Implement Markdown exporter in internal/export/markdown.go
+- [x] T037 [US2] Add `aiditor capture export` command in cmd/aiditor/cmd/capture.go
+- [x] T038 [US2] Add `aiditor stop` command in cmd/aiditor/cmd/stop.go
 
 **Checkpoint**: Can capture prompts, verify checksums, export to JSON/Markdown
 
@@ -103,12 +103,12 @@
 
 ### Implementation for User Story 3
 
-- [ ] T039 [P] [US3] Create LiteLLM client in internal/litellm/client.go
-- [ ] T040 [US3] Implement capture forwarder in internal/litellm/forwarder.go
-- [ ] T041 [US3] Implement local buffer sync in internal/litellm/sync.go
-- [ ] T042 [US3] Add LiteLLM health check to `aiditor status` in cmd/aiditor/cmd/status.go
-- [ ] T043 [US3] Integrate LiteLLM forwarding with capture flow in internal/capture/store.go
-- [ ] T044 [US3] Add `aiditor capture sync` command in cmd/aiditor/cmd/capture.go
+- [x] T039 [P] [US3] Create LiteLLM client in internal/litellm/client.go
+- [x] T040 [US3] Implement capture forwarder in internal/litellm/forwarder.go
+- [x] T041 [US3] Implement local buffer sync in internal/litellm/sync.go
+- [x] T042 [US3] Add LiteLLM health check to `aiditor status` in cmd/aiditor/cmd/status.go
+- [x] T043 [US3] Integrate LiteLLM forwarding with capture flow in internal/capture/store.go
+- [x] T044 [US3] Add `aiditor capture sync` command in cmd/aiditor/cmd/capture.go
 
 **Checkpoint**: Captures flow to LiteLLM, buffered when unavailable, sync on reconnect
 
@@ -122,12 +122,12 @@
 
 ### Implementation for User Story 4
 
-- [ ] T045 [P] [US4] Create ReplayConfig model in internal/replay/replay.go
-- [ ] T046 [US4] Implement replay engine in internal/replay/replay.go
-- [ ] T047 [US4] Implement timing control in internal/replay/timing.go
-- [ ] T048 [US4] Implement dry-run mode in internal/replay/replay.go
-- [ ] T049 [US4] Add `aiditor replay` command in cmd/aiditor/cmd/replay.go
-- [ ] T050 [US4] Store replay responses for comparison in internal/replay/replay.go
+- [x] T045 [P] [US4] Create ReplayConfig model in internal/replay/replay.go
+- [x] T046 [US4] Implement replay engine in internal/replay/replay.go
+- [x] T047 [US4] Implement timing control in internal/replay/timing.go
+- [x] T048 [US4] Implement dry-run mode in internal/replay/replay.go
+- [x] T049 [US4] Add `aiditor replay` command in cmd/aiditor/cmd/replay.go
+- [x] T050 [US4] Store replay responses for comparison in internal/replay/replay.go
 
 **Checkpoint**: Can replay sessions with timing control, dry-run, and response comparison
 
@@ -141,11 +141,11 @@
 
 ### Implementation for User Story 5
 
-- [ ] T051 [P] [US5] Create _template.yaml fingerprint template in fingerprints/_template.yaml
-- [ ] T052 [US5] Implement fingerprint validation in internal/fingerprint/registry.go
-- [ ] T053 [US5] Add `aiditor fingerprint add` command in cmd/aiditor/cmd/fingerprint.go
-- [ ] T054 [US5] Handle "unknown agent" captures in internal/fingerprint/detector.go
-- [ ] T055 [US5] Add fingerprint export from unknown captures in cmd/aiditor/cmd/fingerprint.go
+- [x] T051 [P] [US5] Create _template.yaml fingerprint template in fingerprints/_template.yaml
+- [x] T052 [US5] Implement fingerprint validation in internal/fingerprint/registry.go
+- [x] T053 [US5] Add `aiditor fingerprint add` command in cmd/aiditor/cmd/fingerprint.go
+- [x] T054 [US5] Handle "unknown agent" captures in internal/fingerprint/detector.go
+- [x] T055 [US5] Add fingerprint export from unknown captures in cmd/aiditor/cmd/fingerprint.go
 
 **Checkpoint**: Can add new agents via YAML, unknown agents captured with full metadata
 
@@ -155,16 +155,16 @@
 
 **Purpose**: Quality improvements across all user stories
 
-- [ ] T056 [P] Add unit tests for fingerprint detection in tests/unit/fingerprint_test.go
-- [ ] T057 [P] Add unit tests for capture storage in tests/unit/capture_test.go
-- [ ] T058 [P] Add unit tests for redaction in tests/unit/redact_test.go
-- [ ] T059 [P] Add unit tests for export in tests/unit/export_test.go
+- [x] T056 [P] Add unit tests for fingerprint detection in tests/unit/fingerprint_test.go
+- [x] T057 [P] Add unit tests for capture storage in tests/unit/capture_test.go
+- [x] T058 [P] Add unit tests for redaction in tests/unit/redact_test.go
+- [x] T059 [P] Add unit tests for export in tests/unit/export_test.go
 - [ ] T060 Add integration test for proxy capture flow in tests/integration/proxy_test.go
 - [ ] T061 Add integration test for LiteLLM sync in tests/integration/litellm_test.go
 - [ ] T062 Add integration test for replay in tests/integration/replay_test.go
-- [ ] T063 [P] Run golangci-lint and fix all issues
-- [ ] T064 [P] Add README.md with setup and usage instructions
-- [ ] T065 Validate quickstart.md scenarios work end-to-end
+- [x] T063 [P] Run golangci-lint and fix all issues
+- [x] T064 [P] Add README.md with setup and usage instructions
+- [x] T065 Validate quickstart.md scenarios work end-to-end
 
 ---
 

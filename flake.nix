@@ -32,6 +32,10 @@
 
             # SQLite (for CGO dependency)
             sqlite
+          ] ++ lib.optionals stdenv.isDarwin [
+            # macOS-specific dependencies for CGO linking
+            darwin.apple_sdk.frameworks.CoreFoundation
+            darwin.apple_sdk.frameworks.Security
           ];
 
           shellHook = ''
@@ -46,21 +50,16 @@
             echo ""
           '';
 
-          # Set CGO flags for sqlite
-          CGO_ENABLED = "1";
+          # CGO disabled - using pure Go SQLite (modernc.org/sqlite)
+          CGO_ENABLED = "0";
         };
 
         packages.default = pkgs.buildGoModule {
           pname = "aiditor";
           version = "0.1.0";
           src = ./.;
-          vendorHash = null; # Set to null for initial build, update after first build
-          
-          CGO_ENABLED = 1;
-          
-          buildInputs = with pkgs; [
-            sqlite
-          ];
+          vendorHash = null;
+          CGO_ENABLED = 0;
         };
       }
     );
