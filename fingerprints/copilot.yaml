@@ -1,0 +1,27 @@
+# GitHub Copilot Agent Fingerprint
+name: copilot
+version_pattern: "copilot[/-]?([0-9.]+)"
+priority: 100
+
+endpoints:
+  - pattern: "api.githubcopilot.com"
+  - pattern: "copilot-proxy.githubusercontent.com"
+  - pattern: "*.githubcopilot.com"
+  - pattern: "api.github.com"
+  - pattern: "api.openai.com"
+
+headers:
+  - name: "User-Agent"
+    pattern: ".*[Cc]opilot.*"
+  - name: "X-GitHub-Api-Version"
+    pattern: ".*"
+  - name: "Editor-Version"
+    pattern: ".*"
+  - name: "Editor-Plugin-Version"
+    pattern: ".*"
+  - name: "Openai-Organization"
+    pattern: "github-copilot"
+
+model_extraction:
+  location: body
+  json_path: "$.model"

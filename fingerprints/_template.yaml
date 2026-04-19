@@ -1,0 +1,42 @@
+# Agent Fingerprint Template
+# Copy this file and customize for your agent.
+
+# Unique identifier for this agent
+name: myagent
+
+# Regex pattern to extract version from User-Agent header
+# Use capture group () for the version number
+version_pattern: "MyAgent/([0-9.]+)"
+
+# Priority for matching (higher = matched first)
+# Use 100 for known agents, 50 for generic patterns
+priority: 100
+
+# Endpoint patterns to match (supports * wildcard)
+endpoints:
+  - pattern: "api.myagent.com"
+  - pattern: "*.myagent.io"
+
+# Header patterns to match
+headers:
+  # Match specific header name and value pattern
+  - name: "User-Agent"
+    pattern: "MyAgent.*"
+  
+  # Match header name with wildcard
+  - name: "X-MyAgent-*"
+    pattern: ".*"
+
+# How to extract the model name from requests
+model_extraction:
+  # Where to look: "body", "header", or "query"
+  location: body
+  
+  # JSON path for body extraction
+  json_path: "$.model"
+  
+  # Header name for header extraction
+  # header: "X-Model-Name"
+  
+  # Query parameter for query extraction  
+  # query: "model"
